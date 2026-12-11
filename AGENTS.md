@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Imágenes Docker de Windows Server Core 2022 (IIS y SQL Server) para producción, sobre todo en AKS/K8S. No oficiales. Todo es PowerShell. Las imágenes con binarios de SQL Server no se pueden publicar (EULA): se construyen y se suben a un registro privado.
 
@@ -33,6 +33,8 @@ El [README.md](README.md) de la raíz resume el repo, el build y las variables d
 ## Estructura de `setup/`
 
 Cada subcarpeta de `setup/<capa>/` tiene `setup.ps1` y `assets/`. El dockerfile las aplica por capas: copia a `C:\setup`, hace `xcopy` de `assets` a `C:\`, ejecuta `setup.ps1` y borra `C:\setup`. Los scripts de arranque se añaden en `assets/entrypoint/{init,refreshenv,shutdown}/`.
+
+IISChef (`servercore2022iis/setup/chef/`) no se descarga en el build: el módulo va como zip en `resources/`, y `setup.ps1` comprueba su SHA256 antes de instalarlo. Para actualizarlo, sustituye el zip y cambia el nombre y el hash en `setup.ps1`. Los scripts del entrypoint usan los cmdlets `Invoke-IISChef*`, que solo existen en el módulo `iischef.dll`; las compilaciones `chef.dll` (`ChefApp*`) no son compatibles. Detalle y origen en `resources/README.md`.
 
 ## Entrypoint (`servercore2022`)
 
