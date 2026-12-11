@@ -1,18 +1,24 @@
 $global:ErrorActionPreference = 'Stop';
 
 Write-Host "`n---------------------------------------"
-Write-Host " Downloading and installing IISChef"
+Write-Host " Installing IISChef from the bundled package"
 Write-Host "-----------------------------------------`n"
 
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; 
+# The package is versioned in this repository (setup\chef\resources) so the build
+# does not depend on external hosting (AppVeyor artifacts return 404).
+# See resources\README.md for the origin of the package.
+# To upgrade: replace the zip, update the file name and the hash below.
+$package = Join-Path $PSScriptRoot "resources\iischef.cmdlet-1.0.30.zip";
+$expectedHash = "E638A412CB2BE94C40287F0568F44649DAE1797D165D4A306B55BB2C08DF5E1F";
 
-$download = [System.IO.Path]::GetTempFileName();
-$url = "https://ci.appveyor.com/api/projects/david-garcia-garcia/iischef/artifacts/iischef.cmdlet.zip?branch=1.x";
-(New-Object Net.WebClient).DownloadFile($url, $download);
+$actualHash = (Get-FileHash -Path $package -Algorithm SHA256).Hash;
+if ($actualHash -ne $expectedHash) {
+    throw "IISChef package hash mismatch. Expected $expectedHash but got $actualHash";
+}
 
 $destination = "$($Env:ProgramFiles)\WindowsPowerShell\Modules\iischef";
-7z x "$download" -o"$destination" -y;
-Remove-Item $download -Force;
+7z x "$package" -o"$destination" -y;
+if ($LASTEXITCODE -ne 0) { throw "IISChef extraction failed with exit code $LASTEXITCODE" }
 
 Import-Module "$($Env:ProgramFiles)\WindowsPowerShell\Modules\iischef\iischef.dll";
 
