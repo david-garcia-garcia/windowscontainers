@@ -45,7 +45,16 @@ if ($ENV:BUILD_SOURCEBRANCH) {
     $isTag = $ENV:BUILD_SOURCEBRANCH -like 'refs/tags/*';
     $commitSha = $ENV:BUILD_SOURCEVERSION;
     Write-Host "Is tag: $isTag, Commit SHA: $commitSha"
-    
+
+    # Builds that publish images (tags and commits with [push], see azure-pipelines.yml) must start
+    # from the latest Microsoft base images so they do not ship an unpatched runtime.
+    # Consumed by servercore2022/compose.yaml (build.pull). Set PULL_BASE_IMAGES=true to force it locally.
+    $isPushBuild = $ENV:BUILD_SOURCEVERSIONMESSAGE -match '\[push\]';
+    if ($isTag -or $isPushBuild) {
+        $Env:PULL_BASE_IMAGES = 'true';
+        Write-Host "Publishing build (tag: $isTag, [push]: $isPushBuild): base images will be pulled"
+    }
+
     # Replace version with date_commithash format if not a tag
     if (-not $isTag -and $commitSha -and -not [string]::IsNullOrWhiteSpace($commitSha)) {
         # Get current date in yyyymmdd format
