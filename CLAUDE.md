@@ -13,6 +13,23 @@ servercore2022 ─┬─ servercore2022iis ── servercore2022iisnet48
 
 Cada directorio tiene `dockerfile`, `compose*.yaml`, `readme.md`, `setup/` y `tests/`. Los `dockerfile` reciben la imagen padre con `ARG IMG_*` y `FROM ${IMG_*}`.
 
+## Dónde mirar (documentación detallada)
+
+Este fichero es un resumen. Antes de modificar una imagen, lee su `readme.md`: contiene las tablas de variables y los ejemplos completos.
+
+| Imagen | Documentación |
+|---|---|
+| `servercore2022` | [servercore2022/readme.md](servercore2022/readme.md): variables `SBS_*`, entrypoint, CmdMode, LogMonitor, apagado en K8S |
+| `servercore2022iis` | [servercore2022iis/readme.md](servercore2022iis/readme.md): IIS, certificados (CCS), administración remota |
+| `servercore2022iisnet48` | [servercore2022iisnet48/readme.md](servercore2022iisnet48/readme.md): ASP.NET 4.8 y New Relic APM |
+| `sqlserver2019base` | [sqlserver2019base/readme.md](sqlserver2019base/readme.md) |
+| `sqlserver2022base` | [sqlserver2022base/readme.md](sqlserver2022base/readme.md) |
+| `sqlserver2022k8s` | [sqlserver2022k8s/readme.md](sqlserver2022k8s/readme.md): variables `MSSQL_*`, ciclos de vida, backups y jobs |
+| `sqlserver2022as` | [sqlserver2022as/readme.md](sqlserver2022as/readme.md) |
+| `sqlserver2022is` | [sqlserver2022is/readme.md](sqlserver2022is/readme.md) |
+
+El [README.md](README.md) de la raíz resume el repo, el build y las variables de Azure Pipelines.
+
 ## Estructura de `setup/`
 
 Cada subcarpeta de `setup/<capa>/` tiene `setup.ps1` y `assets/`. El dockerfile las aplica por capas: copia a `C:\setup`, hace `xcopy` de `assets` a `C:\`, ejecuta `setup.ps1` y borra `C:\setup`. Los scripts de arranque se añaden en `assets/entrypoint/{init,refreshenv,shutdown}/`.
