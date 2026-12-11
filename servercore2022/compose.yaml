@@ -4,6 +4,11 @@ services:
     stop_grace_period: 40s
     build:
       context: .
+      # Always refresh the Microsoft base images (servercore:ltsc2022 and the .NET Framework SDK).
+      # Security fixes for .NET Framework, ASP.NET and IIS reach this repo only through the
+      # base image, so a stale cached base on a build agent would ship an unpatched runtime.
+      # Only set on this root image: the derived images build FROM locally built images.
+      pull: true
       args:
         IMG_SERVERCORE2022: ${IMG_SERVERCORE2022}
         IMG_SQLSERVER2022AS: ${IMG_SQLSERVER2022AS}
