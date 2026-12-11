@@ -7,7 +7,9 @@ Write-Host "-----------------------------------------`n"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; 
 
 $download = [System.IO.Path]::GetTempFileName();
-$url = "https://ci.appveyor.com/api/projects/david-garcia-garcia/iischef/artifacts/iischef.cmdlet.zip?branch=1.x";
+# Pinned GitHub release (target branch 1.x). The previous AppVeyor artifact URL
+# (ci.appveyor.com/.../artifacts/iischef.cmdlet.zip?branch=1.x) now returns 404.
+$url = "https://github.com/david-garcia-garcia/iischef/releases/download/1.0/iischef.cmdlet.zip";
 (New-Object Net.WebClient).DownloadFile($url, $download);
 
 $destination = "$($Env:ProgramFiles)\WindowsPowerShell\Modules\iischef";
